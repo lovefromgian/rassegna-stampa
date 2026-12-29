@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * Cattura via Playwright/Chromium headless, invocato come processo Node esterno
- * (scripts/capture.js). Il PHP orchestra: prepara una cartella temporanea, lancia lo
+ * (scripts/cattura, unito da scripts/capture.cjs). Il PHP orchestra: prepara una cartella temporanea, lancia lo
  * script, raccoglie gli artefatti e li restituisce come byte (li persiste il job).
  *
  * Lo script gestisce cookie banner, scroll dei contenuti lazy, attesa networkidle e
@@ -20,8 +20,9 @@ class PlaywrightCapturer implements PageCapturer
         private string $nodeBinary = 'node',
         private ?string $scriptPath = null,
         private int $timeoutSecondi = 120,
+        private ?string $chromium = null,
     ) {
-        $this->scriptPath ??= base_path('scripts/capture.cjs');
+        $this->scriptPath ??= base_path('scripts/cattura/lib/capture.cjs');
     }
 
     public function cattura(string $url): CapturaRisultato
@@ -39,6 +40,7 @@ class PlaywrightCapturer implements PageCapturer
                 $this->scriptPath,
                 '--url='.$url,
                 '--out='.$tmp,
+                ...($this->chromium ? ['--chromium='.$this->chromium] : []),
             ]);
 
             if (! $result->successful()) {

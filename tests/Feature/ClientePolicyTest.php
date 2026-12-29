@@ -51,15 +51,15 @@ test('il supervisore può creare un cliente', function () {
 
     Livewire::test(Modifica::class)
         ->set('nome', 'Comune di Grado')
-        ->set('email_referente', 'ufficio.stampa@comunegrado.it')
-        ->set('destinatari_invio', "ufficio.stampa@comunegrado.it\nsindaco@comunegrado.it")
+        ->set('email_referente', 'ufficio.stampa@example.com')
+        ->set('destinatari_invio', "ufficio.stampa@example.com\nsindaco@example.com")
         ->set('colore_accento', '#E8836B')
         ->call('salva')
         ->assertHasNoErrors()
         ->assertRedirect();
 
     $cliente = Cliente::where('nome', 'Comune di Grado')->firstOrFail();
-    expect($cliente->destinatari_invio)->toBe(['ufficio.stampa@comunegrado.it', 'sindaco@comunegrado.it'])
+    expect($cliente->destinatari_invio)->toBe(['ufficio.stampa@example.com', 'sindaco@example.com'])
         ->and($cliente->colore_accento)->toBe('#E8836B');
 });
 

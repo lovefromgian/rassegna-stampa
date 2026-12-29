@@ -148,12 +148,19 @@
   scheduler `rassegne:scansiona` alle 08:00 via cron (`/etc/cron.d/rassegna-stampa`), cache/
   sessioni su file (niente Redis condiviso). Cattura Playwright/Chromium in
   `/var/www/rassegna-stampa/.ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH` nel worker). HTTPS con
-  Let's Encrypt (rinnovo automatico). Utente **supervisore** creato (gianmaria.valente@gmail.com).
+  Let's Encrypt (rinnovo automatico). Utente **supervisore** creato.
   Verifiche reali: redirect http→https 301, `/login` 200, asset https (no mixed content), login
   completo → dashboard 200 con nav da supervisore, **cattura di prova OK** (Chromium → screenshot
   17 KB). Codice consegnato via `git clone` del repo pubblico (aggiornabile con `git pull` +
   `composer install`/`npm run build`/`php artisan migrate --force`/`optimize`). Debito aperto:
   **backup produzione** non ancora schedulati (TD-009).
+- **Cattura autonoma (29 dic 2026):** il programma di cattura gira da `scripts/cattura/`, unito in un
+  file solo da `scripts/capture.cjs` (`npm run capture:build`): niente `node_modules` né browser
+  dentro la cartella del sito. Il browser è quello di Debian, pacchetto **`chromium-headless-shell`**.
+  Il pacchetto `chromium` completo non va bene: sulle pagine pesanti la stampa in PDF non finisce.
+  Il worker ha bisogno di almeno 1 GB di memoria (`queue:work --memory=1280`): con 768 MB il
+  browser viene chiuso. Su Mac usa Google Chrome. Sostituisce `.ms-playwright` e
+  `PLAYWRIGHT_BROWSERS_PATH` descritti sopra.
 - **Fix post-deploy (500 su "Scansiona ora"):** in produzione la scansione dava errore 500.
   Causa: `uscite.url`/`titolo` erano `varchar(255)`, ma gli URL di redirect Google News superano
   i 255 caratteri; su SQLite (dev/test) la lunghezza non è applicata, su **PostgreSQL** sì

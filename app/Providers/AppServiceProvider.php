@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
                 nodeBinary: config('capture.node_binary'),
                 scriptPath: config('capture.script_path'),
                 timeoutSecondi: config('capture.timeout'),
+                chromium: config('capture.chromium'),
             );
         });
 

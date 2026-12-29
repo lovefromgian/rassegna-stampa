@@ -1,7 +1,10 @@
 // Cattura di una pagina web per la rassegna stampa.
 // Invocato dal job Laravel (App\Support\Capture\PlaywrightCapturer), mai a mano.
 //
-//   node capture.js --url=<URL> --out=<CARTELLA>
+//   node scripts/cattura/lib/capture.cjs --url=<URL> --out=<CARTELLA> [--chromium=<ESEGUIBILE>]
+//
+// Questo è il SORGENTE. In produzione gira la versione unita in un file solo, senza
+// node_modules: dopo ogni modifica `npm run capture:build` e commit di scripts/cattura/.
 //
 // Produce nella cartella di output: screenshot.png (full-page), page.pdf (multipagina),
 // text.txt (testo estratto). Stampa su stdout un JSON di metadati:
@@ -13,10 +16,26 @@
 
 const fs = require('fs');
 const path = require('path');
+const { chromium } = require('playwright-core');
 
 function arg(nome) {
   const p = process.argv.find((a) => a.startsWith(`--${nome}=`));
   return p ? p.slice(nome.length + 3) : null;
+}
+
+// Il browser è quello del sistema, aggiornato dal sistema (Debian: chromium-headless-shell).
+// Non il pacchetto `chromium` completo: sulle pagine pesanti la stampa in PDF non finisce mai.
+const CHROMIUM = [
+  '/usr/bin/chromium-headless-shell',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', // sviluppo su Mac
+];
+
+function trovaChromium(richiesto) {
+  const trovato = (richiesto ? [richiesto] : CHROMIUM).find((f) => fs.existsSync(f));
+  if (!trovato) {
+    throw new Error(`Chromium non trovato (${richiesto || 'installa il pacchetto chromium-headless-shell'}).`);
+  }
+  return trovato;
 }
 
 // Domini pubblicitari / di tracciamento da bloccare per una cattura più pulita e veloce.
@@ -170,10 +189,9 @@ async function scrollFinoInFondo(page) {
 
   let browser;
   try {
-    const { chromium } = require('playwright');
     // --disable-dev-shm-usage: su server con /dev/shm piccolo, lo screenshot full-page
     // di pagine molto lunghe fa crashare il tab ("Target crashed"); usa /tmp al suo posto.
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    browser = await chromium.launch({ headless: true, executablePath: trovaChromium(arg('chromium')), args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     const context = await browser.newContext({
       locale: 'it-IT',
       viewport: { width: 1366, height: 900 },

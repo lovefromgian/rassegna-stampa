@@ -7,7 +7,8 @@ return [
     | Motore di cattura pagine
     |--------------------------------------------------------------------------
     |
-    | Configurazione della cattura via Playwright/Chromium (scripts/capture.js).
+    | Configurazione della cattura via Playwright/Chromium (sorgente: scripts/capture.cjs;
+    | si esegue la versione unita in scripts/cattura/, che non ha bisogno di node_modules).
     | Il disco è quello di Laravel: oggi 'public', domani S3 cambiando solo qui
     | (regole-business.md §12).
     |
@@ -15,7 +16,10 @@ return [
 
     'node_binary' => env('CAPTURE_NODE_BINARY', 'node'),
 
-    'script_path' => base_path('scripts/capture.cjs'),
+    'script_path' => base_path('scripts/cattura/lib/capture.cjs'),
+
+    // Vuoto = il Chromium di sistema (su Debian il pacchetto chromium-headless-shell).
+    'chromium' => env('CAPTURE_CHROMIUM'),
 
     'timeout' => (int) env('CAPTURE_TIMEOUT', 120),
 
